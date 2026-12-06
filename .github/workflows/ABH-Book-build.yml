@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # Google Cloud la edutha Client ID / Secret inga paste pannu (repo PRIVATE-ah vei)
+  GOOGLE_CLIENT_ID: 'PASTE_CLIENT_ID_HERE'
+  GOOGLE_CLIENT_SECRET: 'PASTE_CLIENT_SECRET_HERE'
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -73,7 +78,7 @@ jobs:
           const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
           const cur=()=>db.customers.find(c=>c.id==v.id);
           const bk=()=>JSON.stringify({app:'ABH Book',date:new Date().toISOString(),customers:db.customers},null,1);
-          function save(){localStorage.abh=JSON.stringify(db);clearTimeout(bt);const s=db.settings,em=s.email&&s.sid&&s.tid&&s.key;if(em||s.rt)bt=setTimeout(()=>{if(em)mailBackup(true);if(s.rt)driveBackup(true)},8000)}
+          function save(){localStorage.abh=JSON.stringify(db);clearTimeout(bt);if(db.settings.rt)bt=setTimeout(()=>driveBackup(true),8000)}
           function go(s,id){v.s=s;v.id=id||null;render()}
           function render(){v.s=='home'?home():v.s=='cust'?cust():sets();scrollTo(0,0)}
           function modal(h){closeM();const d=document.createElement('div');d.id='m';d.innerHTML='<div class="sh">'+h+'</div>';d.onclick=e=>{if(e.target==d)closeM()};document.body.appendChild(d)}
@@ -108,43 +113,33 @@ jobs:
 
           function sets(){const s=db.settings;
            app.innerHTML=`<header><button class=ic onclick="go('home')">←</button><h1>Backup & Settings</h1></header><div class="pad gap">
-           <div class=card><b>Google Drive auto backup</b><small style="margin:4px 0 10px">${s.rt?'✅ Connect aagiduchu - entry maathuna thaanaa backup aagum':'Innum connect aagala'}</small>
-           <label>Google Client ID</label><input id=gc value="${esc(s.cid)}"><label>Google Client Secret</label><input id=gs type=password value="${esc(s.cs)}">
-           <button onclick="driveConnect()">${s.rt?'Marubadiyum connect':'Google Drive connect'}</button>
-           ${s.rt?'<button class=o onclick="driveBackup(false)">☁ Ippove Drive backup</button><button class=o onclick="driveRestore()">♻ Drive la irunthu restore</button>':''}</div>
-           <div class=card><b>Auto email backup</b><small style="margin:4px 0 10px">Entry maathuna 8 sec la mail ku backup pogum (EmailJS venum - README paaru)</small>
-           <label>Backup email ID</label><input id=se type=email value="${esc(s.email)}">
-           <label>EmailJS Service ID</label><input id=ss value="${esc(s.sid)}">
-           <label>EmailJS Template ID</label><input id=st value="${esc(s.tid)}">
-           <label>EmailJS Public Key</label><input id=sk value="${esc(s.key)}">
-           <button onclick="saveSet()">Save settings</button></div>
-           <button onclick="mailBackup(false)">📧 Ippove email backup anuppu</button>
+           <div class=card><b>Google Drive auto backup</b><small style="margin:4px 0 10px">${s.rt?'✅ Connect aagiduchu - entry maathuna 8 sec la thaanaa Drive la backup aagum':'Google account connect pannina, entry maathum bodhu thaanaa Drive la backup aagum'}</small>
+           <button onclick="driveConnect()">${s.rt?'Vera account connect':'Google Drive connect'}</button></div>
+           ${s.rt?'<button onclick="driveBackup(false)">☁ Ippove Drive backup</button><button class=o onclick="driveRestore()">♻ Drive la irunthu restore</button><button class=o onclick="disc()">Disconnect</button>':''}
            <button class=o onclick="shareBackup()">📤 Backup file share (Gmail / Drive)</button>
            <button class=o onclick="$('#rf').click()">♻ Backup restore</button>
            <input id=rf type=file accept=".json,application/json" style="display:none" onchange="restore(this.files[0])"></div>`}
-          function saveSet(){Object.assign(db.settings,{email:$('#se').value.trim(),sid:$('#ss').value.trim(),tid:$('#st').value.trim(),key:$('#sk').value.trim()});save();alert('Saved ✅')}
-          async function mailBackup(auto){const s=db.settings;if(!s.email||!s.sid||!s.tid||!s.key){if(!auto)alert('Mela settings fill pannu');return}
-           try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:s.sid,template_id:s.tid,user_id:s.key,template_params:{to_email:s.email,subject:'ABH Book backup '+today(),message:bk()}})});
-            if(!r.ok)throw new Error(await r.text());if(!auto)alert('Email backup anuppitten ✅')}catch(e){if(!auto)alert('Email error: '+e.message)}}
           async function shareBackup(){const P=window.Capacitor?.Plugins||{},data=bk(),name='ABH-Book-backup-'+today()+'.json';
            try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'ABH Book backup',files:[r.uri],dialogTitle:'Backup anuppu'})}
            else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click()}}catch(e){if(!/cancel/i.test(e.message||''))alert('Error: '+e.message)}}
           function applyRestore(t){try{const o=JSON.parse(t);if(!Array.isArray(o.customers))throw 0;
            if(confirm(o.customers.length+' customers restore pannalaama? Ippo irukkurathu maaridum.')){db.customers=o.customers;save();alert('Restore aachu ✅');go('home')}}catch(e){alert('Sariyaana backup file illa')}}
           function restore(f){if(!f)return;const r=new FileReader();r.onload=()=>applyRestore(r.result);r.readAsText(f)}
+          const GCID='__GCID__',GCS='__GCS__';
+          function disc(){if(confirm('Drive connection nikkalaama?')){delete db.settings.rt;save();sets()}}
           const G='https://www.googleapis.com/',FH={'Content-Type':'application/x-www-form-urlencoded'};
           async function gpost(u,o){const r=await fetch(u,{method:'POST',headers:FH,body:new URLSearchParams(o).toString()});return r.json()}
-          async function driveConnect(){const s=db.settings;s.cid=$('#gc').value.trim();s.cs=$('#gs').value.trim();if(!s.cid||!s.cs)return alert('Client ID, Secret rendum podu');
-           try{const d=await gpost('https://oauth2.googleapis.com/device/code',{client_id:s.cid,scope:G+'auth/drive.file'});if(!d.device_code)throw new Error(d.error_description||d.error||'code varala');
+          async function driveConnect(){const s=db.settings;if(GCID.startsWith('__'))return alert('Google Client ID yml la innum podala');
+           try{const d=await gpost('https://oauth2.googleapis.com/device/code',{client_id:GCID,scope:G+'auth/drive.file'});if(!d.device_code)throw new Error(d.error_description||d.error||'code varala');
             const u=d.verification_url||d.verification_uri;
             modal('<h3>Google Drive connect</h3><p>1. <a href="'+u+'" target="_blank"><b>'+u+'</b></a> open pannu</p><p style="margin:8px 0">2. Intha code podu:</p><b class=big style="letter-spacing:3px">'+d.user_code+'</b><small style="margin:8px 0">Login panni Allow kudu. Mudiyura varai wait pannum...</small><button class=o onclick="dcancel=1;closeM()">Cancel</button>');
             dcancel=0;const end=Date.now()+d.expires_in*1e3;let iv=(d.interval||5)*1e3;
             while(Date.now()<end&&!dcancel){await new Promise(r=>setTimeout(r,iv));
-             const t=await gpost('https://oauth2.googleapis.com/token',{client_id:s.cid,client_secret:s.cs,device_code:d.device_code,grant_type:'urn:ietf:params:oauth:grant-type:device_code'});
+             const t=await gpost('https://oauth2.googleapis.com/token',{client_id:GCID,client_secret:GCS,device_code:d.device_code,grant_type:'urn:ietf:params:oauth:grant-type:device_code'});
              if(t.refresh_token){s.rt=t.refresh_token;save();closeM();alert('Google Drive connect aachu ✅');return sets()}
              if(t.error=='slow_down')iv+=5e3;else if(t.error&&t.error!='authorization_pending')throw new Error(t.error_description||t.error)}
             closeM()}catch(e){closeM();alert('Drive error: '+e.message)}}
-          async function gauth(){const s=db.settings,t=await gpost('https://oauth2.googleapis.com/token',{client_id:s.cid,client_secret:s.cs,refresh_token:s.rt,grant_type:'refresh_token'});
+          async function gauth(){const s=db.settings,t=await gpost('https://oauth2.googleapis.com/token',{client_id:GCID,client_secret:GCS,refresh_token:s.rt,grant_type:'refresh_token'});
            if(!t.access_token)throw new Error(t.error_description||t.error||'token illa');return{Authorization:'Bearer '+t.access_token}}
           async function gfind(h){const r=await(await fetch(G+'drive/v3/files?spaces=drive&fields=files(id)&q='+encodeURIComponent("name='ABH-Book-backup.json' and trashed=false"),{headers:h})).json();return r.files&&r.files[0]&&r.files[0].id}
           async function driveBackup(auto){if(!db.settings.rt){if(!auto)alert('Mudhalla Drive connect pannu');return}
@@ -158,6 +153,10 @@ jobs:
           render();
           </script></body></html>
           HTMLEOF
+
+      - name: Put Google keys in app
+        run: |
+          sed -i "s|__GCID__|$GOOGLE_CLIENT_ID|; s|__GCS__|$GOOGLE_CLIENT_SECRET|" www/index.html
 
       - name: Create Capacitor project
         run: |
