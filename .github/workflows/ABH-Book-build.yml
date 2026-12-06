@@ -1,0 +1,208 @@
+name: Build ABH Book APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-dejavu-core
+
+      - name: Create app files
+        run: |
+          mkdir -p www
+          cat > www/index.html <<'HTMLEOF'
+          <!DOCTYPE html><html lang="ta"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+          <title>ABH Book</title>
+          <style>
+          :root{--p:#1e3a8a;--a:#f59e0b;--bg:#f4f1ea;--c:#fff;--t:#111827;--m:#6b7280;--r:#b91c1c;--l:#e5e0d3}
+          *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+          body{font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:96px}
+          header{background:var(--p);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px}
+          header h1{font-size:19px;flex:1;line-height:1.2}header h1 small{color:#cbd5e1}
+          button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--p);color:#fff}
+          button.o{background:#fff;color:var(--p);border:1.5px solid var(--p)}
+          .ic{background:transparent;color:#fff;font-size:22px;padding:4px 10px}
+          .pad{padding:14px}
+          .card{background:var(--c);border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--l)}
+          .tot{background:var(--p);color:#fff;border:0}.tot small{color:#cbd5e1}
+          small{display:block;color:var(--m);font-size:13px}
+          .big{display:block;font-size:34px;margin-top:2px}
+          .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+          .e{border-top:1px solid var(--l);padding:9px 0}.e:first-of-type{margin-top:8px}
+          .x{background:none;color:var(--r);padding:6px 10px;font-size:18px}
+          .cu{cursor:pointer}.cu b{font-size:17px}
+          input{width:100%;font:inherit;padding:12px;border:1.5px solid var(--l);border-radius:10px;margin-bottom:10px;background:#fff}
+          .fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--a);color:#111;font-weight:700;border-radius:28px;padding:15px 22px;box-shadow:0 4px 14px #0004}
+          #m{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end}
+          .sh{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+          .sh h3{margin-bottom:12px}.sh>button{width:100%}
+          .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+          .chip{background:#fff;color:var(--t);border:1.5px solid var(--l);padding:9px 12px}.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+          label{font-size:13px;color:var(--m);display:block;margin-bottom:4px}
+          .gap>*{margin-bottom:10px;width:100%}
+          </style></head><body><div id="app"></div>
+          <script>
+          const $=s=>document.querySelector(s),app=$('#app');
+          let db;try{db=JSON.parse(localStorage.abh)}catch(e){}
+          db=db||{customers:[],settings:{}};
+          let dcancel=0,v={s:'home',id:null,q:''},bt,ec='salary';
+          const CATS={salary:['Salary','சம்பளம்'],porul:['Porul vanguna kasu','பொருள்'],extra:['Extra','கூடுதல்']};
+          const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+          const inr=n=>'₹'+(+n||0).toLocaleString('en-IN');
+          const sum=(c,k)=>c.entries.filter(e=>!k||e.cat==k).reduce((a,e)=>a+e.amt,0);
+          const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+          const cur=()=>db.customers.find(c=>c.id==v.id);
+          const bk=()=>JSON.stringify({app:'ABH Book',date:new Date().toISOString(),customers:db.customers},null,1);
+          function save(){localStorage.abh=JSON.stringify(db);clearTimeout(bt);const s=db.settings,em=s.email&&s.sid&&s.tid&&s.key;if(em||s.rt)bt=setTimeout(()=>{if(em)mailBackup(true);if(s.rt)driveBackup(true)},8000)}
+          function go(s,id){v.s=s;v.id=id||null;render()}
+          function render(){v.s=='home'?home():v.s=='cust'?cust():sets();scrollTo(0,0)}
+          function modal(h){closeM();const d=document.createElement('div');d.id='m';d.innerHTML='<div class="sh">'+h+'</div>';d.onclick=e=>{if(e.target==d)closeM()};document.body.appendChild(d)}
+          function closeM(){$('#m')?.remove()}
+
+          function home(){
+           app.innerHTML=`<header><h1>ABH Book</h1><button class=ic onclick="go('set')">⚙</button></header>
+           <div class=pad><div class="card tot"><small>Ellarukkum serthu total</small><b class=big>${inr(db.customers.reduce((a,c)=>a+sum(c),0))}</b></div>
+           <input id=q type=search placeholder="Name / number thedu" value="${esc(v.q)}" oninput="v.q=this.value;list()"><div id=list></div></div>
+           <button class=fab onclick="addCust()">+ Customer</button>`;list()}
+          function list(){const q=v.q.toLowerCase(),l=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q));
+           $('#list').innerHTML=l.map(c=>`<div class="card cu row" onclick="go('cust','${c.id}')"><div><b>${esc(c.name)}</b><small>📞 ${esc(c.phone)}</small></div><b>${inr(sum(c))}</b></div>`).join('')||'<small style="text-align:center;padding:30px">Customer illa. "+ Customer" thattu.</small>'}
+          function addCust(){modal(`<h3>Puthu customer</h3><input id=cn placeholder="Name"><input id=cp type=tel inputmode=numeric placeholder="Mobile number"><button onclick="saveCust()">Save</button>`)}
+          function saveCust(){const n=$('#cn').value.trim(),p=$('#cp').value.trim();if(!n||!p)return alert('Name and number venum');
+           const c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,phone:p,entries:[]};db.customers.push(c);save();closeM();go('cust',c.id)}
+
+          function cust(){const c=cur();if(!c)return go('home');
+           app.innerHTML=`<header><button class=ic onclick="go('home')">←</button><h1>${esc(c.name)}<small>📞 ${esc(c.phone)}</small></h1><button class=ic onclick="delCust()">🗑</button></header>
+           <div class=pad><div class="card tot"><small>Total amount</small><b class=big>${inr(sum(c))}</b></div>
+           ${Object.keys(CATS).map(k=>{const l=c.entries.filter(e=>e.cat==k).sort((a,b)=>b.date.localeCompare(a.date));
+            return `<div class=card><div class=row><b>${CATS[k][0]} <small style="display:inline">${CATS[k][1]}</small></b><b>${inr(sum(c,k))}</b></div>
+            ${l.map(e=>`<div class="row e"><div>${inr(e.amt)}<small>${e.date}${e.note?' · '+esc(e.note):''}</small></div><button class=x onclick="delE('${e.id}')">✕</button></div>`).join('')||'<small style="margin-top:6px">Entry illa</small>'}</div>`}).join('')}</div>
+           <button class=fab onclick="addEntry()">+ Entry</button>`}
+          function addEntry(){ec='salary';
+           modal(`<h3>Puthu entry</h3><div class=chips>${Object.keys(CATS).map(k=>`<button class="chip ${k==ec?'on':''}" data-k="${k}">${CATS[k][0]}</button>`).join('')}</div>
+           <input id=ea type=number inputmode=decimal placeholder="Amount ₹"><input id=en placeholder="Note (venumna)"><input id=ed type=date value="${today()}"><button onclick="saveE()">Save</button>`);
+           document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ec=b.dataset.k;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==b))})}
+          function saveE(){const a=parseFloat($('#ea').value);if(!(a>0))return alert('Amount podu');
+           cur().entries.push({id:Date.now().toString(36),cat:ec,amt:a,note:$('#en').value.trim(),date:$('#ed').value||today()});save();closeM();cust()}
+          function delE(id){if(!confirm('Entry delete pannalaama?'))return;const c=cur();c.entries=c.entries.filter(e=>e.id!=id);save();cust()}
+          function delCust(){if(!confirm('Intha customer-ah muzhusa delete pannalaama?'))return;db.customers=db.customers.filter(c=>c.id!=v.id);save();go('home')}
+
+          function sets(){const s=db.settings;
+           app.innerHTML=`<header><button class=ic onclick="go('home')">←</button><h1>Backup & Settings</h1></header><div class="pad gap">
+           <div class=card><b>Google Drive auto backup</b><small style="margin:4px 0 10px">${s.rt?'✅ Connect aagiduchu - entry maathuna thaanaa backup aagum':'Innum connect aagala'}</small>
+           <label>Google Client ID</label><input id=gc value="${esc(s.cid)}"><label>Google Client Secret</label><input id=gs type=password value="${esc(s.cs)}">
+           <button onclick="driveConnect()">${s.rt?'Marubadiyum connect':'Google Drive connect'}</button>
+           ${s.rt?'<button class=o onclick="driveBackup(false)">☁ Ippove Drive backup</button><button class=o onclick="driveRestore()">♻ Drive la irunthu restore</button>':''}</div>
+           <div class=card><b>Auto email backup</b><small style="margin:4px 0 10px">Entry maathuna 8 sec la mail ku backup pogum (EmailJS venum - README paaru)</small>
+           <label>Backup email ID</label><input id=se type=email value="${esc(s.email)}">
+           <label>EmailJS Service ID</label><input id=ss value="${esc(s.sid)}">
+           <label>EmailJS Template ID</label><input id=st value="${esc(s.tid)}">
+           <label>EmailJS Public Key</label><input id=sk value="${esc(s.key)}">
+           <button onclick="saveSet()">Save settings</button></div>
+           <button onclick="mailBackup(false)">📧 Ippove email backup anuppu</button>
+           <button class=o onclick="shareBackup()">📤 Backup file share (Gmail / Drive)</button>
+           <button class=o onclick="$('#rf').click()">♻ Backup restore</button>
+           <input id=rf type=file accept=".json,application/json" style="display:none" onchange="restore(this.files[0])"></div>`}
+          function saveSet(){Object.assign(db.settings,{email:$('#se').value.trim(),sid:$('#ss').value.trim(),tid:$('#st').value.trim(),key:$('#sk').value.trim()});save();alert('Saved ✅')}
+          async function mailBackup(auto){const s=db.settings;if(!s.email||!s.sid||!s.tid||!s.key){if(!auto)alert('Mela settings fill pannu');return}
+           try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:s.sid,template_id:s.tid,user_id:s.key,template_params:{to_email:s.email,subject:'ABH Book backup '+today(),message:bk()}})});
+            if(!r.ok)throw new Error(await r.text());if(!auto)alert('Email backup anuppitten ✅')}catch(e){if(!auto)alert('Email error: '+e.message)}}
+          async function shareBackup(){const P=window.Capacitor?.Plugins||{},data=bk(),name='ABH-Book-backup-'+today()+'.json';
+           try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'ABH Book backup',files:[r.uri],dialogTitle:'Backup anuppu'})}
+           else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click()}}catch(e){if(!/cancel/i.test(e.message||''))alert('Error: '+e.message)}}
+          function applyRestore(t){try{const o=JSON.parse(t);if(!Array.isArray(o.customers))throw 0;
+           if(confirm(o.customers.length+' customers restore pannalaama? Ippo irukkurathu maaridum.')){db.customers=o.customers;save();alert('Restore aachu ✅');go('home')}}catch(e){alert('Sariyaana backup file illa')}}
+          function restore(f){if(!f)return;const r=new FileReader();r.onload=()=>applyRestore(r.result);r.readAsText(f)}
+          const G='https://www.googleapis.com/',FH={'Content-Type':'application/x-www-form-urlencoded'};
+          async function gpost(u,o){const r=await fetch(u,{method:'POST',headers:FH,body:new URLSearchParams(o).toString()});return r.json()}
+          async function driveConnect(){const s=db.settings;s.cid=$('#gc').value.trim();s.cs=$('#gs').value.trim();if(!s.cid||!s.cs)return alert('Client ID, Secret rendum podu');
+           try{const d=await gpost('https://oauth2.googleapis.com/device/code',{client_id:s.cid,scope:G+'auth/drive.file'});if(!d.device_code)throw new Error(d.error_description||d.error||'code varala');
+            const u=d.verification_url||d.verification_uri;
+            modal('<h3>Google Drive connect</h3><p>1. <a href="'+u+'" target="_blank"><b>'+u+'</b></a> open pannu</p><p style="margin:8px 0">2. Intha code podu:</p><b class=big style="letter-spacing:3px">'+d.user_code+'</b><small style="margin:8px 0">Login panni Allow kudu. Mudiyura varai wait pannum...</small><button class=o onclick="dcancel=1;closeM()">Cancel</button>');
+            dcancel=0;const end=Date.now()+d.expires_in*1e3;let iv=(d.interval||5)*1e3;
+            while(Date.now()<end&&!dcancel){await new Promise(r=>setTimeout(r,iv));
+             const t=await gpost('https://oauth2.googleapis.com/token',{client_id:s.cid,client_secret:s.cs,device_code:d.device_code,grant_type:'urn:ietf:params:oauth:grant-type:device_code'});
+             if(t.refresh_token){s.rt=t.refresh_token;save();closeM();alert('Google Drive connect aachu ✅');return sets()}
+             if(t.error=='slow_down')iv+=5e3;else if(t.error&&t.error!='authorization_pending')throw new Error(t.error_description||t.error)}
+            closeM()}catch(e){closeM();alert('Drive error: '+e.message)}}
+          async function gauth(){const s=db.settings,t=await gpost('https://oauth2.googleapis.com/token',{client_id:s.cid,client_secret:s.cs,refresh_token:s.rt,grant_type:'refresh_token'});
+           if(!t.access_token)throw new Error(t.error_description||t.error||'token illa');return{Authorization:'Bearer '+t.access_token}}
+          async function gfind(h){const r=await(await fetch(G+'drive/v3/files?spaces=drive&fields=files(id)&q='+encodeURIComponent("name='ABH-Book-backup.json' and trashed=false"),{headers:h})).json();return r.files&&r.files[0]&&r.files[0].id}
+          async function driveBackup(auto){if(!db.settings.rt){if(!auto)alert('Mudhalla Drive connect pannu');return}
+           try{const h=await gauth(),id=await gfind(h),data=bk();let r;
+            if(id)r=await fetch(G+'upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{...h,'Content-Type':'application/json'},body:data});
+            else{const b='abhb';r=await fetch(G+'upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{...h,'Content-Type':'multipart/related; boundary='+b},body:'--'+b+'\r\nContent-Type: application/json\r\n\r\n{"name":"ABH-Book-backup.json"}\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+data+'\r\n--'+b+'--'})}
+            if(!r.ok)throw new Error(await r.text());if(!auto)alert('Drive backup aachu ✅')}catch(e){if(!auto)alert('Drive error: '+e.message)}}
+          async function driveRestore(){try{const h=await gauth(),id=await gfind(h);if(!id)return alert('Drive la backup file illa');
+           applyRestore(await(await fetch(G+'drive/v3/files/'+id+'?alt=media',{headers:h})).text())}catch(e){alert('Drive error: '+e.message)}}
+          const A=window.Capacitor?.Plugins?.App;A?.addListener('backButton',()=>{if($('#m'))closeM();else if(v.s!='home')go('home');else A.exitApp()});
+          render();
+          </script></body></html>
+          HTMLEOF
+
+      - name: Create Capacitor project
+        run: |
+          npm init -y
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/share@7 @capacitor/filesystem@7 @capacitor/app@7
+          npm i -D @capacitor/assets
+          cat > capacitor.config.json <<'JSON'
+          {"appId":"com.abh.book","appName":"ABH Book","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}
+          JSON
+
+      - name: Create app icon (book + ABH Book)
+        run: |
+          mkdir -p assets
+          BOOK='<path d="M200 300 L200 630 C320 600 440 612 512 660 C584 612 704 600 824 630 L824 300 Z" fill="#0b1f5c"/><path d="M512 290 C440 250 330 240 230 270 L230 590 C330 560 440 570 512 610 Z" fill="#ffffff"/><path d="M512 290 C584 250 694 240 794 270 L794 590 C694 560 584 570 512 610 Z" fill="#fde68a"/><path d="M512 290 L512 610" stroke="#0b1f5c" stroke-width="8"/><g stroke="#94a3b8" stroke-width="10" stroke-linecap="round"><path d="M290 350 C350 340 420 345 470 365"/><path d="M290 410 C350 400 420 405 470 425"/><path d="M290 470 C350 460 420 465 470 485"/></g><g stroke="#b45309" stroke-width="10" stroke-linecap="round"><path d="M554 365 C604 345 674 340 734 350"/><path d="M554 425 C604 405 674 400 734 410"/><path d="M554 485 C604 465 674 460 734 470"/></g><text x="512" y="850" font-size="160" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif">ABH Book</text>'
+          HEAD='<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">'
+          echo "$HEAD<rect width=\"1024\" height=\"1024\" fill=\"#1e3a8a\"/>$BOOK</svg>" > icon.svg
+          echo "$HEAD<g transform=\"translate(154 154) scale(0.7)\">$BOOK</g></svg>" > fg.svg
+          echo "$HEAD<rect width=\"1024\" height=\"1024\" fill=\"#1e3a8a\"/></svg>" > bg.svg
+          rsvg-convert icon.svg -o assets/icon-only.png
+          rsvg-convert fg.svg -o assets/icon-foreground.png
+          rsvg-convert bg.svg -o assets/icon-background.png
+
+      - name: Add Android and icons
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#1e3a8a'
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ABH-Book.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ABH-Book-apk
+          path: ABH-Book.apk
+
+      - name: Publish release (direct APK download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: ABH Book v${{ github.run_number }}
+          files: ABH-Book.apk
