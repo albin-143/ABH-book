@@ -10,8 +10,8 @@ permissions:
 
 env:
   # Google Cloud la edutha Client ID / Secret inga paste pannu (repo PRIVATE-ah vei)
-  GOOGLE_CLIENT_ID: 'PASTE_CLIENT_ID_HERE'
-  GOOGLE_CLIENT_SECRET: 'PASTE_CLIENT_SECRET_HERE'
+  GOOGLE_CLIENT_ID: '123456789-abcdef.apps.googleusercontent.com'
+  GOOGLE_CLIENT_SECRET: 'GOCSPX-...'
 
 jobs:
   build:
