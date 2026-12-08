@@ -34,95 +34,155 @@ jobs:
         run: |
           mkdir -p www
           cat > www/index.html <<'HTMLEOF'
-          <!DOCTYPE html><html lang="ta"><head><meta charset="utf-8">
-          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-          <title>ABH Book</title>
-          <style>
-          :root{--p:#1e3a8a;--a:#f59e0b;--bg:#f4f1ea;--c:#fff;--t:#111827;--m:#6b7280;--r:#b91c1c;--l:#e5e0d3}
+          <!DOCTYPE html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABH Book</title><style>
+          :root{--b:#0b4fa8;--a:#f5a300;--g:#0a7a3c;--r:#a50e1e;--bg:#f2f3f5;--l:#e3e5e8;--m:#6b7280}
           *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-          body{font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:96px}
-          header{background:var(--p);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px}
-          header h1{font-size:19px;flex:1;line-height:1.2}header h1 small{color:#cbd5e1}
-          button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--p);color:#fff}
-          button.o{background:#fff;color:var(--p);border:1.5px solid var(--p)}
-          .ic{background:transparent;color:#fff;font-size:22px;padding:4px 10px}
-          .pad{padding:14px}
-          .card{background:var(--c);border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--l)}
-          .tot{background:var(--p);color:#fff;border:0}.tot small{color:#cbd5e1}
+          body{font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:#111;padding-bottom:150px}
+          .top{background:var(--b);color:#fff;padding-bottom:14px}
+          .h{padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 8px;display:flex;align-items:center;gap:10px}
+          .h b{flex:1}.h small{color:#cfe0ff}
+          .tabs{display:flex;gap:24px;padding:4px 18px 12px}.tabs span{padding-bottom:6px;font-weight:600;color:#cfe0ff;border-bottom:3px solid transparent}.tabs .on{color:#fff;border-color:var(--a)}
+          .sum,.bal{background:#fff;color:#111;border-radius:14px;margin:0 14px;overflow:hidden}
+          .sum>.row,.bal{padding:14px}.rep{background:#e8f0fb;color:var(--b);text-align:center;padding:10px;font-weight:700}
+          .big{display:block;font-size:26px;margin-top:2px}.g{color:var(--g)}.r{color:var(--r)}
           small{display:block;color:var(--m);font-size:13px}
-          .big{display:block;font-size:34px;margin-top:2px}
           .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-          .e{border-top:1px solid var(--l);padding:9px 0}.e:first-of-type{margin-top:8px}
-          .x{background:none;color:var(--r);padding:6px 10px;font-size:18px}
-          .cu{cursor:pointer}.cu b{font-size:17px}
-          input{width:100%;font:inherit;padding:12px;border:1.5px solid var(--l);border-radius:10px;margin-bottom:10px;background:#fff}
-          .fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--a);color:#111;font-weight:700;border-radius:28px;padding:15px 22px;box-shadow:0 4px 14px #0004}
-          #m{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end}
-          .sh{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
-          .sh h3{margin-bottom:12px}.sh>button{width:100%}
-          .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-          .chip{background:#fff;color:var(--t);border:1.5px solid var(--l);padding:9px 12px}.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+          .pad{padding:12px 14px}
+          button{font:inherit;border:0;border-radius:10px;padding:12px 16px;background:var(--b);color:#fff}
+          button.o{background:#fff;color:var(--b);border:1.5px solid var(--b)}
+          .ic{background:transparent;color:#fff;font-size:22px;padding:4px 8px;text-decoration:none}
+          .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--l)}
+          input,select{width:100%;font:inherit;padding:12px;border:1.5px solid var(--l);border-radius:10px;margin-bottom:10px;background:#fff}
           label{font-size:13px;color:var(--m);display:block;margin-bottom:4px}
-          .gap>*{margin-bottom:10px;width:100%}
+          .li{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--l);padding:12px 14px}
+          .av{width:44px;height:44px;border-radius:50%;background:#e9ecef;display:flex;align-items:center;justify-content:center;font-weight:700;color:#555;flex:none}
+          .mid{flex:1;min-width:0}.mid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          .amt{text-align:right}.amt a{display:block;color:var(--b);font-size:14px;margin-top:2px}
+          .acts{display:flex;background:#fff;margin:12px 0 0}.acts div{flex:1;text-align:center;padding:12px 4px;color:var(--b);font-weight:600;font-size:14px}
+          .en{display:flex;background:#fff;border-radius:10px;margin:0 14px 10px;overflow:hidden;border:1px solid var(--l)}
+          .ei{flex:1;padding:12px}.ei span{display:inline-block;background:#e6f4ea;color:#2b6a3f;font-size:13px;padding:2px 8px;border-radius:6px;margin:6px 0}
+          .ec{width:92px;display:flex;align-items:center;justify-content:center;font-weight:700}.ec.gv{background:#fbf1f1;color:var(--r)}.ec.gt{background:#f1f7f3;color:var(--g)}
+          .cats{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0}.cats span{background:#fff;border:1px solid var(--l);border-radius:16px;padding:4px 12px;font-size:13px}
+          .fab{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);background:#a50e5a;border-radius:28px;padding:15px 22px;box-shadow:0 4px 14px #0004}
+          .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom,0px)}.nav div{flex:1;text-align:center;padding:10px;color:var(--m);font-size:14px}.nav .on{color:var(--b);font-weight:700;border-top:3px solid var(--b)}
+          .bb{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:#fff}.bb button{flex:1;padding:14px 6px}
+          .dg{background:var(--r)}.dt{background:var(--g)}
+          #m{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end}
+          .sh{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+          .sh h3{margin-bottom:12px}.sh>button,.sh>a{width:100%;margin-top:8px}.sh .li{padding:12px 0}
+          .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.cc{background:#fff;color:#111;border:1.5px solid var(--l);padding:9px 12px}.cc.on{background:var(--b);color:#fff;border-color:var(--b)}
+          .gap>*{margin-bottom:10px;width:100%}.gap .card>*{margin-bottom:8px}
           </style></head><body><div id="app"></div>
           <script>
           const $=s=>document.querySelector(s),app=$('#app');
-          let db;try{db=JSON.parse(localStorage.abh)}catch(e){}
-          db=db||{customers:[],settings:{}};
-          let dcancel=0,v={s:'home',id:null,q:''},bt,ec='salary';
-          const CATS={salary:['Salary','சம்பளம்'],porul:['Porul vanguna kasu','பொருள்'],extra:['Extra','கூடுதல்']};
-          const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+          const rnd=()=>Math.floor(Math.random()*2e9)+1,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+          const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
           const inr=n=>'₹'+(+n||0).toLocaleString('en-IN');
-          const sum=(c,k)=>c.entries.filter(e=>!k||e.cat==k).reduce((a,e)=>a+e.amt,0);
           const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-          const cur=()=>db.customers.find(c=>c.id==v.id);
-          const bk=()=>JSON.stringify({app:'ABH Book',date:new Date().toISOString(),customers:db.customers},null,1);
-          function save(){localStorage.abh=JSON.stringify(db);clearTimeout(bt);if(db.settings.rt)bt=setTimeout(()=>driveBackup(true),8000)}
+          const fd=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
+          const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'இப்போது':m<60?m+' நிமிடங்களுக்கு முன்பு':m<1440?Math.floor(m/60)+' மணி நேரத்திற்கு முன்பு':Math.floor(m/1440)+' நாட்களுக்கு முன்பு'};
+          const CAT={salary:'சம்பளம்',porul:'பொருள்',extra:'கூடுதல்'};
+          const DT='வணக்கம் {name}, உங்களிடமிருந்து {amount} நிலுவை பெற வேண்டியுள்ளது. நன்றி - {book}';
+          function mig(o){if(!Array.isArray(o.books)){o.books=[{id:'b1',name:'ABH',customers:(o.customers||[]).map(c=>({id:c.id,name:c.name,phone:c.phone||'',type:'customer',upd:Date.now(),nid:rnd(),rem:null,entries:(c.entries||[]).map(e=>({id:e.id,dir:'gave',amt:e.amt,note:e.note||'',date:e.date,t:Date.parse(e.date)||Date.now(),cat:e.cat||''}))}))}];delete o.customers}
+           if(!o.books.length)o.books.push({id:'b1',name:'ABH',customers:[]});o.cur=o.cur||o.books[0].id;o.settings=o.settings||{};return o}
+          let db;try{db=JSON.parse(localStorage.abh)}catch(e){}
+          db=mig(db||{});
+          function fix(){db.books.forEach(b=>b.customers.forEach(c=>{c.nid=c.nid||rnd();c.type=c.type||'customer';c.upd=c.upd||Date.now();c.entries=c.entries||[]}))}fix();
+          const cnt=d=>d.books.reduce((a,b)=>a+b.customers.length,0),count=()=>cnt(db);
+          const B=()=>db.books.find(b=>b.id==db.cur)||db.books[0],C=()=>B().customers.find(c=>c.id==v.id),cb=id=>B().customers.find(c=>c.id==id);
+          const bal=c=>c.entries.reduce((a,e)=>a+(e.dir=='got'?e.amt:-e.amt),0);
+          let v={s:'home',id:null,q:'',tab:'customer'},bt,ec='',ed='gave',dcancel=0;
+          const bk=()=>JSON.stringify({app:'ABH Book',date:new Date().toISOString(),cur:db.cur,books:db.books},null,1);
+          function save(){localStorage.abh=JSON.stringify(db);clearTimeout(bt);if(db.settings.rt)bt=setTimeout(()=>driveBackup(true),8000);syncSms()}
           function go(s,id){v.s=s;v.id=id||null;render()}
           function render(){v.s=='home'?home():v.s=='cust'?cust():sets();scrollTo(0,0)}
           function modal(h){closeM();const d=document.createElement('div');d.id='m';d.innerHTML='<div class="sh">'+h+'</div>';d.onclick=e=>{if(e.target==d)closeM()};document.body.appendChild(d)}
-          function closeM(){$('#m')?.remove()}
+          function closeM(){const m=$('#m');if(m)m.remove()}
+          const nav=a=>`<div class=nav><div class="${a=='p'?'on':''}" onclick="go('home')">👥<br>பார்ட்டீஸ்</div><div class="${a=='m'?'on':''}" onclick="go('more')">⋯<br>மேலும்</div></div>`;
 
-          function home(){
-           app.innerHTML=`<header><h1>ABH Book</h1><button class=ic onclick="go('set')">⚙</button></header>
-           <div class=pad><div class="card tot"><small>Ellarukkum serthu total</small><b class=big>${inr(db.customers.reduce((a,c)=>a+sum(c),0))}</b></div>
-           <input id=q type=search placeholder="Name / number thedu" value="${esc(v.q)}" oninput="v.q=this.value;list()"><div id=list></div></div>
-           <button class=fab onclick="addCust()">+ Customer</button>`;list()}
-          function list(){const q=v.q.toLowerCase(),l=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q));
-           $('#list').innerHTML=l.map(c=>`<div class="card cu row" onclick="go('cust','${c.id}')"><div><b>${esc(c.name)}</b><small>📞 ${esc(c.phone)}</small></div><b>${inr(sum(c))}</b></div>`).join('')||'<small style="text-align:center;padding:30px">Customer illa. "+ Customer" thattu.</small>'}
-          function addCust(){modal(`<h3>Puthu customer</h3><input id=cn placeholder="Name"><input id=cp type=tel inputmode=numeric placeholder="Mobile number"><button onclick="saveCust()">Save</button>`)}
-          function saveCust(){const n=$('#cn').value.trim(),p=$('#cp').value.trim();if(!n||!p)return alert('Name and number venum');
-           const c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,phone:p,entries:[]};db.customers.push(c);save();closeM();go('cust',c.id)}
+          function home(){const b=B(),tp=v.tab;let g=0,r=0;b.customers.filter(c=>c.type==tp).forEach(c=>{const x=bal(c);x>0?g+=x:r-=x});
+           app.innerHTML=`<div class=top><div class=h onclick="books()"><span style="font-size:26px">📒</span><b style="font-size:20px">${esc(b.name)} ⌄</b></div>
+           <div class=tabs><span class="${tp=='customer'?'on':''}" onclick="v.tab='customer';home()">கஸ்டமர்ஸ்</span><span class="${tp=='supplier'?'on':''}" onclick="v.tab='supplier';home()">சப்ளையர்</span></div>
+           <div class=sum><div class=row><div><small>நீங்கள் கொடுப்பீர்கள்</small><b class="big g">${inr(g)}</b></div><div style="text-align:right"><small>நீங்கள் பெறுவீர்கள்</small><b class="big r">${inr(r)}</b></div></div><div class=rep onclick="report()">📄 ரிப்போர்ட் காண்க</div></div></div>
+           <div class=pad><input id=q type=search placeholder="🔍 கஸ்டமரை தேடவும்" value="${esc(v.q)}" oninput="v.q=this.value;list()"></div><div id=list></div>
+           <button class=fab onclick="addCust()">➕ ${tp=='customer'?'கஸ்டமரை':'சப்ளையரை'} சேருங்க</button>${nav('p')}`;list()}
+          function list(){const q=v.q.toLowerCase(),L=B().customers.filter(c=>c.type==v.tab&&(c.name+c.phone).toLowerCase().includes(q)).sort((a,b)=>b.upd-a.upd);
+           $('#list').innerHTML=L.map(c=>{const x=bal(c);return `<div class=li onclick="go('cust','${c.id}')"><div class=av>${esc(c.name.slice(0,2).toUpperCase())}</div><div class=mid><b>${esc(c.name)}</b><small>${ago(c.upd)}</small></div><div class=amt><b class="${x>=0?'g':'r'}" style="font-size:19px">${inr(Math.abs(x))}</b>${x<0?`<a onclick="event.stopPropagation();wa(cb('${c.id}'))">நினைவூட்டு ›</a>`:''}</div></div>`}).join('')||'<small style="text-align:center;padding:30px">இன்னும் யாரும் இல்லை</small>'}
+          function books(){modal('<h3>Khatabooks</h3>'+db.books.map(b=>`<div class=li onclick="pickB('${b.id}')"><div class=av>${esc(b.name.slice(0,1).toUpperCase())}</div><div class=mid><b>${esc(b.name)}</b><small>${b.customers.length} கஸ்டமர்ஸ்</small></div>${b.id==db.cur?'✔':''}</div>`).join('')+'<button onclick="newB()">➕ புதிய KHATABOOK உருவாக்கு</button>')}
+          function pickB(id){db.cur=id;save();closeM();v.s='home';render()}
+          function newB(){modal('<h3>புதிய Khatabook</h3><input id=bn placeholder="பெயர்"><button onclick="saveB()">Save</button>')}
+          function saveB(){const n=$('#bn').value.trim();if(!n)return;const b={id:uid(),name:n,customers:[]};db.books.push(b);db.cur=b.id;save();closeM();render()}
+          function renB(){modal('<h3>பெயர் மாற்று</h3><input id=bn value="'+esc(B().name)+'"><button onclick="B().name=$(\'#bn\').value.trim()||B().name;save();closeM();render()">Save</button>')}
+          function delB(){if(confirm('இந்த Khatabook-ல் உள்ள எல்லா data-வும் அழியும். நீக்கலாமா?')){B().customers.forEach(c=>cancelN(c));db.books=db.books.filter(b=>b.id!=db.cur);db.cur=db.books[0].id;save();render()}}
+          function addCust(){modal(`<h3>${v.tab=='customer'?'புதிய கஸ்டமர்':'புதிய சப்ளையர்'}</h3><input id=cn placeholder="பெயர்"><input id=cp type=tel inputmode=numeric placeholder="மொபைல் நம்பர்"><button onclick="saveCust()">Save</button>`)}
+          function saveCust(){const n=$('#cn').value.trim(),p=$('#cp').value.trim();if(!n)return alert('பெயர் போடு');const c={id:uid(),name:n,phone:p,type:v.tab,upd:Date.now(),nid:rnd(),rem:null,entries:[]};B().customers.push(c);save();closeM();go('cust',c.id)}
 
-          function cust(){const c=cur();if(!c)return go('home');
-           app.innerHTML=`<header><button class=ic onclick="go('home')">←</button><h1>${esc(c.name)}<small>📞 ${esc(c.phone)}</small></h1><button class=ic onclick="delCust()">🗑</button></header>
-           <div class=pad><div class="card tot"><small>Total amount</small><b class=big>${inr(sum(c))}</b></div>
-           ${Object.keys(CATS).map(k=>{const l=c.entries.filter(e=>e.cat==k).sort((a,b)=>b.date.localeCompare(a.date));
-            return `<div class=card><div class=row><b>${CATS[k][0]} <small style="display:inline">${CATS[k][1]}</small></b><b>${inr(sum(c,k))}</b></div>
-            ${l.map(e=>`<div class="row e"><div>${inr(e.amt)}<small>${e.date}${e.note?' · '+esc(e.note):''}</small></div><button class=x onclick="delE('${e.id}')">✕</button></div>`).join('')||'<small style="margin-top:6px">Entry illa</small>'}</div>`}).join('')}</div>
-           <button class=fab onclick="addEntry()">+ Entry</button>`}
-          function addEntry(){ec='salary';
-           modal(`<h3>Puthu entry</h3><div class=chips>${Object.keys(CATS).map(k=>`<button class="chip ${k==ec?'on':''}" data-k="${k}">${CATS[k][0]}</button>`).join('')}</div>
-           <input id=ea type=number inputmode=decimal placeholder="Amount ₹"><input id=en placeholder="Note (venumna)"><input id=ed type=date value="${today()}"><button onclick="saveE()">Save</button>`);
-           document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ec=b.dataset.k;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==b))})}
-          function saveE(){const a=parseFloat($('#ea').value);if(!(a>0))return alert('Amount podu');
-           cur().entries.push({id:Date.now().toString(36),cat:ec,amt:a,note:$('#en').value.trim(),date:$('#ed').value||today()});save();closeM();cust()}
-          function delE(id){if(!confirm('Entry delete pannalaama?'))return;const c=cur();c.entries=c.entries.filter(e=>e.id!=id);save();cust()}
-          function delCust(){if(!confirm('Intha customer-ah muzhusa delete pannalaama?'))return;db.customers=db.customers.filter(c=>c.id!=v.id);save();go('home')}
+          function cust(){const c=C();if(!c)return go('home');const x=bal(c);let run=0;
+           const E=[...c.entries].sort((a,b)=>a.t-b.t).map(e=>{run+=e.dir=='got'?e.amt:-e.amt;return Object.assign({},e,{run})}).reverse(),ct={};
+           c.entries.forEach(e=>{if(e.cat)ct[e.cat]=(ct[e.cat]||0)+e.amt});
+           app.innerHTML=`<div class=top><div class=h><button class=ic onclick="go('home')">←</button><div class=av>${esc(c.name.slice(0,2).toUpperCase())}</div><b>${esc(c.name)}<small onclick="editC()">செட்டிங்ஸை பாருங்க ›</small></b><a class=ic href="tel:${esc(c.phone)}">📞</a></div>
+           <div class=bal><div class=row><b>${x>=0?'நீங்கள் கொடுப்பீர்கள்':'நீங்கள் பெறுவீர்கள்'}</b><b class="${x>=0?'g':'r'}" style="font-size:24px">${inr(Math.abs(x))}</b></div></div></div>
+           <div class=acts><div onclick="stmt()">📄<br>ரிப்போர்ட்ஸ்</div><div onclick="remMod()">🔔<br>ரிமைண்டர்</div><div onclick="sms()">💬<br>SMS</div></div>
+           ${c.rem?`<small style="padding:8px 14px">🔔 ${remTxt(c.rem)}</small>`:''}
+           <div class=cats>${Object.keys(ct).map(k=>`<span>${CAT[k]||k}: ${inr(ct[k])}</span>`).join('')}</div>
+           <small style="padding:12px 14px 6px">எண்ட்ரீஸ் (நீக்க தட்டவும்)</small>
+           ${E.map(e=>`<div class=en onclick="delE('${e.id}')"><div class=ei><small style="color:#111">${fd(e.date)} • ${new Date(e.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</small><span>நிலுவை ${inr(Math.abs(e.run))}</span>${e.cat?`<small>${CAT[e.cat]||e.cat}</small>`:''}${e.note?`<div>${esc(e.note)}</div>`:''}</div><div class="ec gv">${e.dir=='gave'?inr(e.amt):''}</div><div class="ec gt">${e.dir=='got'?inr(e.amt):''}</div></div>`).join('')||'<small style="text-align:center;padding:20px">Entry இல்லை</small>'}
+           <div class=bb><button class=dg onclick="addEntry('gave')">நீங்கள் கொடுத்தது ₹</button><button class=dt onclick="addEntry('got')">நீங்கள் பெற்றது ₹</button></div>`}
+          function addEntry(d){ed=d;ec='';modal(`<h3>${d=='gave'?'நீங்கள் கொடுத்தது':'நீங்கள் பெற்றது'}</h3><div class=chips><button class="cc on" data-k="">பொது</button>${Object.keys(CAT).map(k=>`<button class=cc data-k="${k}">${CAT[k]}</button>`).join('')}</div><input id=ea type=number inputmode=decimal placeholder="தொகை ₹"><input id=en placeholder="குறிப்பு (விரும்பினால்)"><input id=edt type=date value="${today()}"><button class="${d=='gave'?'dg':'dt'}" onclick="saveE()">Save</button>`);
+           document.querySelectorAll('.cc').forEach(b=>b.onclick=()=>{ec=b.dataset.k;document.querySelectorAll('.cc').forEach(x=>x.classList.toggle('on',x==b))})}
+          function saveE(){const a=parseFloat($('#ea').value);if(!(a>0))return alert('தொகை போடு');const c=C(),dt=$('#edt').value||today();
+           c.entries.push({id:uid(),dir:ed,amt:a,note:$('#en').value.trim(),date:dt,t:dt==today()?Date.now():Date.parse(dt+'T12:00'),cat:ec});c.upd=Date.now();save();closeM();cust();sched(c,B())}
+          function delE(id){if(!confirm('Entry நீக்கலாமா?'))return;const c=C();c.entries=c.entries.filter(e=>e.id!=id);save();cust()}
+          function editC(){const c=C();modal(`<h3>செட்டிங்ஸ்</h3><input id=cn value="${esc(c.name)}"><input id=cp type=tel value="${esc(c.phone)}"><select id=ct><option value=customer ${c.type=='customer'?'selected':''}>கஸ்டமர்</option><option value=supplier ${c.type=='supplier'?'selected':''}>சப்ளையர்</option></select><button onclick="saveC()">Save</button><button class=o onclick="delC()">🗑 நீக்கு</button>`)}
+          function saveC(){const c=C();c.name=$('#cn').value.trim()||c.name;c.phone=$('#cp').value.trim();c.type=$('#ct').value;save();closeM();cust()}
+          function delC(){if(!confirm('இந்த கஸ்டமரை நீக்கலாமா?'))return;cancelN(C());const b=B();b.customers=b.customers.filter(c=>c.id!=v.id);save();closeM();go('home')}
 
-          function sets(){const s=db.settings;
-           app.innerHTML=`<header><button class=ic onclick="go('home')">←</button><h1>Backup & Settings</h1></header><div class="pad gap">
-           <div class=card><b>Google Drive auto backup</b><small style="margin:4px 0 10px">${s.rt?'✅ Connect aagiduchu - entry maathuna 8 sec la un Google Drive la thaanaa backup aagum':'Un Google account connect pannu. Un backup un Drive la mattum irukkum.'}</small>
-           <button onclick="driveConnect()">${s.rt?'Vera account connect':'Google Drive connect'}</button></div>
-           ${s.rt?'<button onclick="driveBackup(false)">☁ Ippove Drive backup</button><button class=o onclick="driveRestore(false)">♻ Drive la irunthu restore</button><button class=o onclick="disc()">Disconnect</button>':''}
-           <button class=o onclick="shareBackup()">📤 Backup file share (Gmail / Drive)</button>
-           <button class=o onclick="$('#rf').click()">♻ Backup restore</button>
-           <input id=rf type=file accept=".json,application/json" style="display:none" onchange="restore(this.files[0])"></div>`}
-          async function shareBackup(){const P=window.Capacitor?.Plugins||{},data=bk(),name='ABH-Book-backup-'+today()+'.json';
-           try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'ABH Book backup',files:[r.uri],dialogTitle:'Backup anuppu'})}
+          const fill=(t,c,b)=>t.replace('{name}',c.name).replace('{amount}',inr(Math.abs(bal(c)))).replace('{book}',b.name),DS='வணக்கம் {name}, {amount} நிலுவை உள்ளது. நன்றி - {book}';
+          const msg=c=>fill(db.settings.tpl||DT,c,B()),smsMsg=(c,b)=>fill(db.settings.stpl||DS,c,b);
+          const ph=c=>{let p=String(c.phone||'').replace(/\D/g,'');if(p.length==10)p=(db.settings.cc||'91')+p;return p};
+          function wa(c){let p=String(c.phone||'').replace(/\D/g,'');if(p.length==10)p=(db.settings.cc||'91')+p;window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg(c)),'_blank')}
+          function sms(){const c=C();window.open('sms:'+c.phone+'?body='+encodeURIComponent(msg(c)),'_blank')}
+          async function shareTxt(t){const S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;try{if(S)await S.share({text:t,dialogTitle:'ABH Book'});else if(navigator.share)await navigator.share({text:t});else alert(t)}catch(e){}}
+          function report(){const b=B();let t='📒 '+b.name+' ரிப்போர்ட் ('+today()+')\n';b.customers.filter(c=>c.type==v.tab).forEach(c=>{const x=bal(c);t+=c.name+': '+inr(Math.abs(x))+(x>=0?' (கொடுப்பீர்கள்)':' (பெறுவீர்கள்)')+'\n'});shareTxt(t)}
+          function stmt(){const c=C();let t='📒 '+B().name+' - '+c.name+'\n';[...c.entries].sort((a,b)=>a.t-b.t).forEach(e=>{t+=fd(e.date)+'  '+(e.dir=='gave'?'கொடுத்தது ':'பெற்றது ')+inr(e.amt)+(e.cat?' ['+(CAT[e.cat]||e.cat)+']':'')+(e.note?' '+e.note:'')+'\n'});const x=bal(c);t+='\nநிலுவை: '+inr(Math.abs(x))+(x>=0?' (கொடுப்பீர்கள்)':' (பெறுவீர்கள்)');shareTxt(t)}
+
+          const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications,SM=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AbhSms;
+          const WD=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
+          const pad2=n=>String(n).padStart(2,'0');
+          const remTxt=r=>({w:'வாரம் '+WD[(r.wd||1)-1],m:'மாதம் '+r.d+'-ம் தேதி',y:'வருடம் '+r.d+'/'+r.m}[r.f]||'')+' • '+pad2(r.hh)+':'+pad2(r.mm)+(r.ch=='sms'?' • SMS தானாக':' • WhatsApp');
+          async function cancelN(c){try{if(LN)await LN.cancel({notifications:[{id:c.nid}]})}catch(e){}}
+          async function sched(c,b){if(!LN)return;try{await cancelN(c);const r=c.rem;if(!r||!r.f||r.ch=='sms')return;await LN.requestPermissions();
+           const on={hour:r.hh,minute:r.mm};if(r.f=='w')on.weekday=r.wd;else{on.day=r.d;if(r.f=='y')on.month=r.m}
+           await LN.schedule({notifications:[{id:c.nid,title:'நினைவூட்டு: '+c.name,body:'WhatsApp நினைவூட்டு அனுப்ப தட்டவும்',schedule:{on,allowWhileIdle:true},extra:{b:b.id,c:c.id}}]})}catch(e){}}
+          if(LN)LN.addListener('localNotificationActionPerformed',e=>{const x=(e.notification&&e.notification.extra)||{},b=db.books.find(b=>b.id==x.b),c=b&&b.customers.find(c=>c.id==x.c);if(c){db.cur=b.id;go('cust',c.id);wa(c)}});
+          function remMod(){const c=C(),r=c.rem||{};
+           modal(`<h3>🔔 ரிமைண்டர்</h3><button onclick="wa(C())">📲 இப்போதே WhatsApp அனுப்பு</button><button class=o onclick="smsNow()">💬 இப்போதே SMS தானாக அனுப்பு</button><small style="margin:14px 0 8px">தானாக நினைவூட்டு: SMS என்றால் போன் தானாக SMS அனுப்பும். WhatsApp என்றால் Notification வரும், தட்டி Send மட்டும் தட்டினால் போதும்.</small><select id=rc><option value=sms>💬 SMS தானாக</option><option value=wa>WhatsApp Notification</option></select>
+           <select id=rf onchange="rv()"><option value="">இல்லை</option><option value=w>வாரம் ஒருமுறை</option><option value=m>மாதம் ஒருமுறை</option><option value=y>வருடம் ஒருமுறை</option></select>
+           <select id=rw>${WD.map((d,i)=>`<option value=${i+1}>${d}</option>`).join('')}</select><input id=rdt type=date value="${today()}"><input id=rt type=time value="${pad2(r.hh==null?10:r.hh)}:${pad2(r.mm||0)}"><button onclick="saveRem()">Save</button>`);
+           $('#rf').value=r.f||'';$('#rc').value=r.ch||'sms';if(r.wd)$('#rw').value=r.wd;rv()}
+          function rv(){const f=$('#rf').value;$('#rw').style.display=f=='w'?'':'none';$('#rdt').style.display=f=='m'||f=='y'?'':'none';$('#rt').style.display=f?'':'none';$('#rc').style.display=f?'':'none'}
+          async function saveRem(){const c=C(),f=$('#rf').value,ch=f&&$('#rc').value;
+           if(ch=='sms'){if(!SM)return alert('SMS வசதி இந்த ஆப்பில் இல்லை');if(!c.phone)return alert('மொபைல் நம்பர் போடு');try{const p=await SM.requestPermissions();if(p.sms!='granted')return alert('SMS அனுமதி கொடுக்கணும்')}catch(e){return alert('Error: '+e.message)}}
+           if(!f)c.rem=null;else{const t=($('#rt').value||'10:00').split(':').map(Number),d=new Date(($('#rdt').value||today())+'T00:00');c.rem={f,ch,wd:+$('#rw').value,d:d.getDate(),m:d.getMonth()+1,hh:t[0],mm:t[1]}}
+           save();sched(c,B());closeM();cust();alert(c.rem?'ரிமைண்டர் செட் ஆச்சு ✅':'ரிமைண்டர் நிறுத்தப்பட்டது')}
+          function syncSms(){if(!SM)return;const it=[];db.books.forEach(b=>b.customers.forEach(c=>{const r=c.rem;if(r&&r.f&&r.ch=='sms'&&ph(c).length>=10)it.push({id:c.nid,name:c.name,phone:'+'+ph(c),text:smsMsg(c,b),f:r.f,wd:r.wd,d:r.d,m:r.m,hh:r.hh,mm:r.mm,on:bal(c)<0})}));try{SM.sync({items:it})}catch(e){}}
+          async function smsNow(){const c=C();if(!SM)return alert('SMS வசதி இந்த ஆப்பில் இல்லை');if(!c.phone)return alert('மொபைல் நம்பர் போடு');if(!confirm(c.name+'-க்கு இப்போது SMS அனுப்பலாமா?\n\n'+smsMsg(c,B())))return;try{await SM.sendNow({phone:'+'+ph(c),text:smsMsg(c,B())});alert('SMS அனுப்பப்பட்டது ✅')}catch(e){alert('Error: '+e.message)}}
+          async function smsLog(){try{const r=await SM.log();alert(r.log||'இன்னும் தானாக SMS போகவில்லை')}catch(e){alert('SMS வசதி இல்லை')}}
+
+          function sets(){const s=db.settings,b=B();
+           app.innerHTML=`<div class=top><div class=h><b style="font-size:20px">மேலும்</b></div></div><div class="pad gap">
+           <div class=card><b>📒 ${esc(b.name)}</b><button class=o onclick="renB()">பெயர் மாற்று</button>${db.books.length>1?'<button class=o onclick="delB()">இந்த Khatabook-ஐ நீக்கு</button>':''}</div>
+           <div class=card><b>💬 WhatsApp செய்தி</b><label>Country code</label><input id=cc value="${esc(s.cc||'91')}"><label>செய்தி ({name} {amount} {book})</label><input id=tp value="${esc(s.tpl||DT)}"><label>SMS செய்தி (சுருக்கமாக வை)</label><input id=tps value="${esc(s.stpl||DS)}"><button onclick="saveS()">Save</button><button class=o onclick="smsLog()">📋 தானாகப் போன SMS பட்டியல்</button></div>
+           <div class=card><b>☁ Google Drive auto backup</b><small>${s.rt?'✅ Connect ஆகிவிட்டது. மாற்றம் செய்த 8 விநாடியில் தானாக backup ஆகும்.':'உன் Google account-ஐ connect செய். Backup உன் Drive-ல் மட்டும் இருக்கும்.'}</small><button onclick="driveConnect()">${s.rt?'வேறு account connect':'Google Drive connect'}</button></div>
+           ${s.rt?'<button onclick="driveBackup(false)">☁ இப்போதே Drive backup</button><button class=o onclick="driveRestore(false)">♻ Drive-ல் இருந்து restore</button><button class=o onclick="disc()">Disconnect</button>':''}
+           <button class=o onclick="shareBackup()">📤 Backup file share</button><button class=o onclick="$('#rfile').click()">♻ Backup file restore</button><input id=rfile type=file accept=".json,application/json" style="display:none" onchange="restore(this.files[0])"></div>${nav('m')}`}
+          function saveS(){db.settings.cc=$('#cc').value.trim()||'91';db.settings.tpl=$('#tp').value.trim();db.settings.stpl=$('#tps').value.trim();save();alert('Saved ✅')}
+          async function shareBackup(){const P=(window.Capacitor&&window.Capacitor.Plugins)||{},data=bk(),name='ABH-Book-backup-'+today()+'.json';
+           try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'ABH Book backup',files:[r.uri],dialogTitle:'Backup அனுப்பு'})}
            else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click()}}catch(e){if(!/cancel/i.test(e.message||''))alert('Error: '+e.message)}}
-          function applyRestore(t){try{const o=JSON.parse(t);if(!Array.isArray(o.customers))throw 0;
-           if(confirm(o.customers.length+' customers restore pannalaama? Ippo irukkurathu maaridum.')){db.customers=o.customers;save();alert('Restore aachu ✅');go('home')}}catch(e){alert('Sariyaana backup file illa')}}
+          function loadBk(t,auto){try{const o=JSON.parse(t);if(!Array.isArray(o.books)&&!Array.isArray(o.customers))throw 0;const n=mig({books:o.books,customers:o.customers,cur:o.cur});
+           if(auto||confirm(cnt(n)+' பேர் restore செய்யலாமா? இப்போதுள்ளது மாறிவிடும்.')){db.books=n.books;db.cur=n.cur;fix();localStorage.abh=JSON.stringify(db);if(!auto){save();alert('Restore ஆச்சு ✅');go('home')}return true}}catch(e){if(!auto)alert('சரியான backup file இல்லை')}return false}
+          const applyRestore=t=>loadBk(t,false);
           function restore(f){if(!f)return;const r=new FileReader();r.onload=()=>applyRestore(r.result);r.readAsText(f)}
           const GCID='__GCID__',GCS='__GCS__',G='https://www.googleapis.com/',FH={'Content-Type':'application/x-www-form-urlencoded'};
           function disc(){if(confirm('Drive connection nikkalaama?')){delete db.settings.rt;save();sets()}}
@@ -136,7 +196,7 @@ jobs:
             dcancel=0;const end=Date.now()+d.expires_in*1e3;let iv=(d.interval||5)*1e3;
             while(Date.now()<end&&!dcancel){await new Promise(r=>setTimeout(r,iv));
              const t=await gpost('https://oauth2.googleapis.com/token',{client_id:GCID,client_secret:GCS,device_code:d.device_code,grant_type:'urn:ietf:params:oauth:grant-type:device_code'});
-             if(t.refresh_token){s.rt=t.refresh_token;localStorage.abh=JSON.stringify(db);closeM();let r=false;if(!db.customers.length)r=await driveRestore(true);else driveBackup(true);
+             if(t.refresh_token){s.rt=t.refresh_token;localStorage.abh=JSON.stringify(db);closeM();let r=false;if(!count())r=await driveRestore(true);else driveBackup(true);
               alert(r?'Connect aachu, Drive la irunthu data restore aachu ✅':'Google Drive connect aachu ✅');return go('home')}
              if(t.error=='slow_down')iv+=5e3;else if(t.error&&t.error!='authorization_pending')throw new Error(JSON.stringify(t))}
             closeM()}catch(e){closeM();alert('Drive error: '+e.message)}}
@@ -144,7 +204,7 @@ jobs:
            if(!t.access_token)throw new Error(JSON.stringify(t));return{Authorization:'Bearer '+t.access_token}}
           async function gfind(h){const r=await(await fetch(G+'drive/v3/files?spaces=drive&fields=files(id)&q='+encodeURIComponent("name='ABH-Book-backup.json' and trashed=false"),{headers:h})).json();return r.files&&r.files[0]&&r.files[0].id}
           async function driveBackup(auto){if(!db.settings.rt){if(!auto)alert('Mudhalla Drive connect pannu');return}
-           if(!db.customers.length){if(!auto)alert('Backup panna data illa');return}
+           if(!count()){if(!auto)alert('Backup panna data illa');return}
            try{const h=await gauth(),id=await gfind(h),data=bk();let r;
             if(id)r=await fetch(G+'upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{...h,'Content-Type':'application/json'},body:data});
             else{const b='abhb';r=await fetch(G+'upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{...h,'Content-Type':'multipart/related; boundary='+b},body:'--'+b+'\r\nContent-Type: application/json\r\n\r\n{"name":"ABH-Book-backup.json"}\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+data+'\r\n--'+b+'--'})}
@@ -152,11 +212,12 @@ jobs:
           async function driveRestore(auto){try{const h=await gauth(),id=await gfind(h);if(!id){if(!auto)alert('Drive la backup file illa');return false}
            const t=await(await fetch(G+'drive/v3/files/'+id+'?alt=media',{headers:h})).text();
            if(!auto){applyRestore(t);return true}
-           const o=JSON.parse(t);if(!Array.isArray(o.customers))return false;db.customers=o.customers;localStorage.abh=JSON.stringify(db);return true}
+           return loadBk(t,true)}
            catch(e){if(!auto)alert('Drive error: '+e.message);return false}}
-          const A=window.Capacitor?.Plugins?.App;A?.addListener('backButton',()=>{if($('#m'))closeM();else if(v.s!='home')go('home');else A.exitApp()});
+          const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if($('#m'))closeM();else if(v.s!='home')go('home');else A.exitApp()});
           render();
-          if(db.settings.rt&&!db.customers.length)driveRestore(true).then(ok=>{if(ok){render();alert('Drive la irunthu data restore aachu ✅')}});
+          db.books.forEach(b=>b.customers.forEach(c=>{if(c.rem)sched(c,b)}));syncSms();
+          if(db.settings.rt&&!count())driveRestore(true).then(ok=>{if(ok){render();syncSms();alert('Drive-ல் இருந்து data restore ஆச்சு ✅')}});
           </script></body></html>
           HTMLEOF
 
@@ -167,7 +228,7 @@ jobs:
       - name: Create Capacitor project
         run: |
           npm init -y
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/share@7 @capacitor/filesystem@7 @capacitor/app@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/share@7 @capacitor/filesystem@7 @capacitor/app@7 @capacitor/local-notifications@7
           npm i -D @capacitor/assets
           cat > capacitor.config.json <<'JSON'
           {"appId":"com.abh.book","appName":"ABH Book","webDir":"www"}
@@ -190,6 +251,193 @@ jobs:
           npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#1e3a8a'
           npx cap sync android
+
+      - name: Android native (SMS scheduler, permissions, version)
+        run: |
+          D=android/app/src/main/java/com/abh/book
+          mkdir -p $D
+          cat > $D/MainActivity.java <<'JAVAEOF'
+          package com.abh.book;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle b){ registerPlugin(AbhSms.class); super.onCreate(b); }
+          }
+          JAVAEOF
+          cat > $D/AbhSms.java <<'JAVAEOF'
+          package com.abh.book;
+          import android.Manifest;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.PermissionState;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.annotation.Permission;
+          import com.getcapacitor.annotation.PermissionCallback;
+          import org.json.JSONArray;
+
+          @CapacitorPlugin(name = "AbhSms", permissions = { @Permission(strings = { Manifest.permission.SEND_SMS }, alias = "sms") })
+          public class AbhSms extends Plugin {
+            @PluginMethod
+            public void sync(PluginCall call) {
+              JSArray items = call.getArray("items");
+              SmsSched.save(getContext(), items == null ? new JSONArray() : items);
+              SmsSched.scheduleAll(getContext());
+              call.resolve();
+            }
+            @PluginMethod
+            public void sendNow(PluginCall call) {
+              if (getPermissionState("sms") != PermissionState.GRANTED) { requestPermissionForAlias("sms", call, "sendCb"); return; }
+              doSend(call);
+            }
+            @PermissionCallback
+            private void sendCb(PluginCall call) {
+              if (getPermissionState("sms") == PermissionState.GRANTED) doSend(call); else call.reject("SMS permission denied");
+            }
+            private void doSend(PluginCall call) {
+              try { SmsSched.send(getContext(), call.getString("phone"), call.getString("text")); call.resolve(); }
+              catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+            }
+            @PluginMethod
+            public void log(PluginCall call) {
+              JSObject r = new JSObject(); r.put("log", SmsSched.log(getContext())); call.resolve(r);
+            }
+          }
+          JAVAEOF
+          cat > $D/SmsSched.java <<'JAVAEOF'
+          package com.abh.book;
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Build;
+          import android.telephony.SmsManager;
+          import java.util.ArrayList;
+          import java.util.Calendar;
+          import org.json.JSONArray;
+          import org.json.JSONException;
+          import org.json.JSONObject;
+
+          public class SmsSched {
+            static SharedPreferences sp(Context c) { return c.getSharedPreferences("abh_sms", Context.MODE_PRIVATE); }
+            static JSONArray load(Context c) { try { return new JSONArray(sp(c).getString("items", "[]")); } catch (Exception e) { return new JSONArray(); } }
+            static void save(Context c, JSONArray a) { cancelAll(c); sp(c).edit().putString("items", a.toString()).apply(); }
+            static PendingIntent pi(Context c, int id) {
+              Intent i = new Intent(c, SmsAlarmReceiver.class); i.putExtra("id", id);
+              return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            }
+            static void cancelAll(Context c) {
+              AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); JSONArray a = load(c);
+              for (int k = 0; k < a.length(); k++) { try { am.cancel(pi(c, a.getJSONObject(k).getInt("id"))); } catch (Exception e) {} }
+            }
+            static void scheduleAll(Context c) {
+              JSONArray a = load(c);
+              for (int k = 0; k < a.length(); k++) { try { JSONObject o = a.getJSONObject(k); if (o.optBoolean("on", true)) scheduleOne(c, o); } catch (Exception e) {} }
+            }
+            static void scheduleOne(Context c, JSONObject o) throws JSONException {
+              long t = next(o, System.currentTimeMillis()); if (t <= 0) return;
+              AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); PendingIntent p = pi(c, o.getInt("id"));
+              if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+              else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+            }
+            static long next(JSONObject o, long now) {
+              String f = o.optString("f"); int hh = o.optInt("hh"), mm = o.optInt("mm"), d = o.optInt("d", 1), m = o.optInt("m", 1), wd = o.optInt("wd", 1);
+              Calendar c = Calendar.getInstance();
+              if (f.equals("w")) {
+                c.setTimeInMillis(now); c.set(Calendar.HOUR_OF_DAY, hh); c.set(Calendar.MINUTE, mm); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
+                int diff = (wd - c.get(Calendar.DAY_OF_WEEK) + 7) % 7; c.add(Calendar.DAY_OF_MONTH, diff);
+                if (c.getTimeInMillis() <= now) c.add(Calendar.DAY_OF_MONTH, 7);
+                return c.getTimeInMillis();
+              }
+              for (int i = 0; i < 60; i++) {
+                c.setTimeInMillis(now); c.set(Calendar.DAY_OF_MONTH, 1);
+                if (f.equals("m")) c.add(Calendar.MONTH, i);
+                else if (f.equals("y")) { c.add(Calendar.YEAR, i); c.set(Calendar.MONTH, m - 1); }
+                else return -1;
+                c.set(Calendar.DAY_OF_MONTH, Math.min(d, c.getActualMaximum(Calendar.DAY_OF_MONTH)));
+                c.set(Calendar.HOUR_OF_DAY, hh); c.set(Calendar.MINUTE, mm); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
+                if (c.getTimeInMillis() > now) return c.getTimeInMillis();
+              }
+              return -1;
+            }
+            static void send(Context c, String phone, String text) {
+              SmsManager sm = Build.VERSION.SDK_INT >= 31 ? c.getSystemService(SmsManager.class) : SmsManager.getDefault();
+              ArrayList<String> parts = sm.divideMessage(text);
+              sm.sendMultipartTextMessage(phone, null, parts, null, null);
+            }
+            static void addLog(Context c, String s) {
+              String l = sp(c).getString("log", ""); String[] a = l.isEmpty() ? new String[0] : l.split("\n"); StringBuilder b = new StringBuilder(s);
+              for (int i = 0; i < Math.min(a.length, 29); i++) b.append("\n").append(a[i]);
+              sp(c).edit().putString("log", b.toString()).apply();
+            }
+            static String log(Context c) { return sp(c).getString("log", ""); }
+          }
+          JAVAEOF
+          cat > $D/SmsAlarmReceiver.java <<'JAVAEOF'
+          package com.abh.book;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import java.text.SimpleDateFormat;
+          import java.util.Date;
+          import java.util.Locale;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class SmsAlarmReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c, Intent i) {
+              int id = i.getIntExtra("id", 0); JSONArray a = SmsSched.load(c);
+              for (int k = 0; k < a.length(); k++) {
+                try {
+                  JSONObject o = a.getJSONObject(k);
+                  if (o.getInt("id") != id) continue;
+                  String t = new SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).format(new Date());
+                  if (o.optBoolean("on", true)) {
+                    try { SmsSched.send(c, o.getString("phone"), o.getString("text")); SmsSched.addLog(c, t + " OK " + o.optString("name")); }
+                    catch (Exception e) { SmsSched.addLog(c, t + " FAIL " + o.optString("name") + " (" + e.getMessage() + ")"); }
+                  }
+                  SmsSched.scheduleOne(c, o);
+                } catch (Exception e) {}
+              }
+            }
+          }
+          JAVAEOF
+          cat > $D/BootReceiver.java <<'JAVAEOF'
+          package com.abh.book;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+
+          public class BootReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c, Intent i) { SmsSched.scheduleAll(c); }
+          }
+          JAVAEOF
+          python3 - <<'PYEOF'
+          import re
+          p='android/app/src/main/AndroidManifest.xml'; s=open(p).read()
+          add=''.join('<uses-permission android:name="%s"/>'%x for x in ['android.permission.POST_NOTIFICATIONS','android.permission.SEND_SMS','android.permission.RECEIVE_BOOT_COMPLETED'] if x not in s)
+          add+='<uses-feature android:name="android.hardware.telephony" android:required="false"/>'
+          s=s.replace('</manifest>',add+'</manifest>')
+          rc='<receiver android:name=".SmsAlarmReceiver" android:exported="false"/><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>'
+          s=s.replace('</application>',rc+'</application>')
+          open(p,'w').write(s)
+          PYEOF
+          sed -i "s/versionCode 1/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+
+      - name: Fixed signing key (update without uninstall)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ~/.android
+          if gh release download keystore -p debug.keystore -D ~/.android --clobber --repo "$GITHUB_REPOSITORY"; then
+            echo "Reusing saved key"
+          else
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=ABH Book,O=ABH,C=IN"
+            gh release create keystore ~/.android/debug.keystore --repo "$GITHUB_REPOSITORY" --title "keystore (delete பண்ணாதே)" --notes "APK signing key. Do not delete." --prerelease
+          fi
 
       - name: Build APK
         working-directory: android
