@@ -105,7 +105,7 @@ jobs:
           function home(){const b=B(),tp=v.tab;let g=0,r=0;b.customers.filter(c=>c.type==tp).forEach(c=>{const x=bal(c);x>0?g+=x:r-=x});
            app.innerHTML=`<div class=top><div class=h onclick="books()"><img class=lg src="icon.png" alt=""><b style="font-size:20px">${esc(b.name)} ⌄</b></div>
            <div class=tabs><span class="${tp=='customer'?'on':''}" onclick="v.tab='customer';home()">கஸ்டமர்ஸ்</span><span class="${tp=='supplier'?'on':''}" onclick="v.tab='supplier';home()">சப்ளையர்</span></div>
-           <div class=sum><div class=row><div><small>நீங்கள் கொடுப்பீர்கள்</small><b class="big g">${inr(g)}</b></div><div style="text-align:right"><small>நீங்கள் பெறுவீர்கள்</small><b class="big r">${inr(r)}</b></div></div><div class=rep onclick="report()">📄 ரிப்போர்ட் காண்க</div></div></div>
+           <div class=sum><div class=row><div><small>நீங்கள் கொடுப்பீர்கள்</small><b class="big g">${inr(g)}</b></div><div style="text-align:right"><small>நீங்கள் பெறுவீர்கள்</small><b class="big r">${inr(r)}</b></div></div><div class=rep onclick="repMod('a')">📄 ரிப்போர்ட் காண்க</div></div></div>
            <div class=pad><input id=q type=search placeholder="🔍 கஸ்டமரை தேடவும்" value="${esc(v.q)}" oninput="v.q=this.value;list()"></div><div id=list></div>
            <button class=fab onclick="addCust()">➕ ${tp=='customer'?'கஸ்டமரை':'சப்ளையரை'} சேருங்க</button>${nav('p')}`;list()}
           function list(){const q=v.q.toLowerCase(),L=B().customers.filter(c=>c.type==v.tab&&(c.name+c.phone).toLowerCase().includes(q)).sort((a,b)=>b.upd-a.upd);
@@ -127,7 +127,7 @@ jobs:
            const ch=[['','எல்லாம்']].concat(cats().filter(k=>c.entries.some(e=>e.cat==k.id)||f==k.id).map(k=>[k.id,k.name]),c.entries.some(e=>!e.cat)?[['_','பொது']]:[]);
            app.innerHTML=`<div class=top><div class=h><button class=ic onclick="go('home')">←</button><div class=av>${esc(c.name.slice(0,2).toUpperCase())}</div><b>${esc(c.name)}<small onclick="editC()">செட்டிங்ஸை பாருங்க ›</small></b><a class=ic href="tel:${esc(c.phone)}">📞</a></div>
            <div class=bal><div class=row><b>${x>=0?'நீங்கள் கொடுப்பீர்கள்':'நீங்கள் பெறுவீர்கள்'}</b><b class="${x>=0?'g':'r'}" style="font-size:24px">${inr(Math.abs(x))}</b></div></div></div>
-           <div class=acts><div onclick="stmt()">📄<br>ரிப்போர்ட்ஸ்</div><div onclick="remMod()">🔔<br>ரிமைண்டர்</div><div onclick="sms()">💬<br>SMS</div></div>
+           <div class=acts><div onclick="repMod('c')">📄<br>ரிப்போர்ட்ஸ்</div><div onclick="remMod()">🔔<br>ரிமைண்டர்</div><div onclick="sms()">💬<br>SMS</div></div>
            ${c.rem?`<small style="padding:8px 14px">🔔 ${remTxt(c.rem)}</small>`:''}
            <div class=cats>${ch.map(k=>`<span class="${f==k[0]?'on':''}" onclick="v.cf='${k[0]}';cust()">${esc(k[1])}</span>`).join('')}</div>
            <div class=sb><div><small>வரவு (பெற்றது)</small><b class=g>${inr(inc)}</b></div><div><small>செலவு (கொடுத்தது)</small><b class=r>${inr(out)}</b></div><div><small>நிலுவை</small><b>${inr(Math.abs(inc-out))}</b></div></div>
@@ -174,8 +174,8 @@ jobs:
           function wa(c){let p=String(c.phone||'').replace(/\D/g,'');if(!p)return alert('இந்த கஸ்டமருக்கு மொபைல் நம்பர் இல்லை. செட்டிங்ஸில் சேர்.');if(p.length==10)p=(db.settings.cc||'91')+p;window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg(c)),'_blank')}
           function sms(){const c=C();if(!c.phone)return alert('இந்த கஸ்டமருக்கு மொபைல் நம்பர் இல்லை');window.open('sms:'+c.phone+'?body='+encodeURIComponent(msg(c)),'_blank')}
           async function shareTxt(t){const S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;try{if(S)await S.share({text:t,dialogTitle:'ABH Book'});else if(navigator.share)await navigator.share({text:t});else alert(t)}catch(e){}}
-          function report(){const b=B();let t='📒 '+b.name+' ரிப்போர்ட் ('+today()+')\n';b.customers.filter(c=>c.type==v.tab).forEach(c=>{const x=bal(c);t+=c.name+': '+inr(Math.abs(x))+(x>=0?' (கொடுப்பீர்கள்)':' (பெறுவீர்கள்)')+'\n'});shareTxt(t)}
-          function stmt(){const c=C();let t='📒 '+B().name+' - '+c.name+'\n';[...c.entries].sort((a,b)=>a.t-b.t).forEach(e=>{t+=fd(e.date)+'  '+(e.dir=='gave'?'கொடுத்தது ':'பெற்றது ')+inr(e.amt)+(e.cat?' ['+cn(e.cat)+']':'')+(e.note?' '+e.note:'')+'\n'});const x=bal(c);t+='\nநிலுவை: '+inr(Math.abs(x))+(x>=0?' (கொடுப்பீர்கள்)':' (பெறுவீர்கள்)');shareTxt(t)}
+          function reportTxt(){const b=B();let t='📒 '+b.name+' ரிப்போர்ட் ('+today()+')\n';b.customers.filter(c=>c.type==v.tab).forEach(c=>{const x=bal(c);t+=c.name+': '+inr(Math.abs(x))+(x>=0?' (கொடுப்பீர்கள்)':' (பெறுவீர்கள்)')+'\n'});shareTxt(t)}
+          function stmtTxt(){const c=C();let t='📒 '+B().name+' - '+c.name+'\n';[...c.entries].sort((a,b)=>a.t-b.t).forEach(e=>{t+=fd(e.date)+'  '+(e.dir=='gave'?'கொடுத்தது ':'பெற்றது ')+inr(e.amt)+(e.cat?' ['+cn(e.cat)+']':'')+(e.note?' '+e.note:'')+'\n'});const x=bal(c);t+='\nநிலுவை: '+inr(Math.abs(x))+(x>=0?' (கொடுப்பீர்கள்)':' (பெறுவீர்கள்)');shareTxt(t)}
 
           const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications,SM=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AbhSms;
           const WD=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
@@ -255,6 +255,38 @@ jobs:
           async function dDelBill(id){if(!db.settings.rt)return;try{const h=await gauth(),q=await(await fetch(bq(id),{headers:h})).json();if(q.files&&q.files[0])await fetch(G+'drive/v3/files/'+q.files[0].id,{method:'DELETE',headers:h})}catch(e){}}
           async function syncBills(){if(!db.settings.rt||sbBusy)return;sbBusy=1;
            try{for(const b of db.books)for(const c of b.customers)for(const e of c.entries)if(e.bill&&!e.bu){const x=await bGet(e.id);if(x){await upBill(e.id,x);e.bu=1;localStorage.abh=JSON.stringify(db)}}}catch(err){}sbBusy=0}
+          function repMod(k){modal('<h3>ரிப்போர்ட்</h3><button onclick="closeM();'+(k=='c'?'stmtTxt()':'reportTxt()')+'">📝 Text ஆக அனுப்பு</button><button onclick="closeM();'+(k=='c'?'stmtPdf()':'reportPdf()')+'">📄 PDF ஆக அனுப்பு</button>')}
+          const fitT=(x,t,w)=>{t=String(t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+          function pdfPages(title,sub,cols,rows,foot){const W=1190,H=1684,M=60,RH=46,per=26,tw=W-2*M,np=Math.max(1,Math.ceil(rows.length/per)),pg=[];
+           for(let p=0;p<np;p++){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+            x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#0b4fa8';x.fillRect(0,0,W,110);x.textBaseline='middle';x.textAlign='left';
+            x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText(fitT(x,title,tw),M,55);
+            x.fillStyle='#111';x.font='26px sans-serif';x.fillText(fitT(x,sub,tw),M,150);
+            let y=190,cx=M;x.fillStyle='#e8f0fb';x.fillRect(M,y,tw,RH);x.font='bold 24px sans-serif';
+            cols.forEach(c=>{const w=c.w*tw;x.fillStyle='#0b4fa8';x.textAlign=c.r?'right':'left';x.fillText(c.h,c.r?cx+w-10:cx+10,y+RH/2);cx+=w});y+=RH;
+            rows.slice(p*per,(p+1)*per).forEach((r,i)=>{if(i%2){x.fillStyle='#f6f7f9';x.fillRect(M,y,tw,RH)}cx=M;x.font='24px sans-serif';
+             cols.forEach((c,j)=>{const w=c.w*tw;x.fillStyle=c.c||'#111';x.textAlign=c.r?'right':'left';x.fillText(fitT(x,r[j]||'',w-20),c.r?cx+w-10:cx+10,y+RH/2);cx+=w});y+=RH});
+            if(p==np-1){y+=24;x.fillStyle='#0b4fa8';x.fillRect(M,y,tw,3);y+=30;x.textAlign='left';x.font='bold 28px sans-serif';x.fillStyle='#111';foot.forEach(t=>{x.fillText(fitT(x,t,tw),M,y);y+=44})}
+            x.textAlign='center';x.fillStyle='#888';x.font='20px sans-serif';x.fillText('ABH Book • '+(p+1)+'/'+np,W/2,H-30);pg.push(cv.toDataURL('image/jpeg',.85))}
+           return pg}
+          function mkPdf(pgs,W,H){const enc=new TextEncoder(),ch=[],off=[];let len=0;const add=b=>{if(typeof b=='string')b=enc.encode(b);ch.push(b);len+=b.length},obj=(i,s)=>{off[i]=len;add(i+' 0 obj\n'+s+'\nendobj\n')};
+           add('%PDF-1.4\n');const n=pgs.length;obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids['+pgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']/Count '+n+'>>');
+           pgs.forEach((d,i)=>{const bt=Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0)),pid=3+i*3,cid=pid+1,iid=pid+2,cs='q 595 0 0 842 0 0 cm /Im0 Do Q';
+            obj(pid,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</Im0 '+iid+' 0 R>>>>/Contents '+cid+' 0 R>>');obj(cid,'<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream');
+            off[iid]=len;add(iid+' 0 obj\n<</Type/XObject/Subtype/Image/Width '+W+'/Height '+H+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+bt.length+'>>\nstream\n');add(bt);add('\nendstream\nendobj\n')});
+           const tot=3+n*3,xo=len;let xr='xref\n0 '+tot+'\n0000000000 65535 f \n';for(let i=1;i<tot;i++)xr+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+           add(xr+'trailer\n<</Size '+tot+'/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF');const out=new Uint8Array(len);let p=0;ch.forEach(b=>{out.set(b,p);p+=b.length});return out}
+          const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+          async function sharePdf(name,pages){const u=mkPdf(pages,1190,1684),P=(window.Capacitor&&window.Capacitor.Plugins)||{};
+           try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data:b64(u),directory:'CACHE'});await P.Share.share({title:name,files:[r.uri],dialogTitle:'PDF அனுப்பு'})}
+           else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download=name;a.click()}}catch(e){if(!/cancel/i.test(String((e&&e.message)||e)))alert('PDF Error: '+((e&&e.message)||e))}}
+          const fnm=s=>String(s).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'report';
+          async function stmtPdf(){const c=C(),b=B(),f=v.cf||'',L=[...c.entries].sort((a,b)=>a.t-b.t).filter(e=>!f||(f=='_'?!e.cat:e.cat==f));let run=0,gt=0,gv=0;
+           const rows=L.map(e=>{run+=e.dir=='got'?e.amt:-e.amt;if(e.dir=='got')gt+=e.amt;else gv+=e.amt;return [fd(e.date),((e.cat?cn(e.cat)+' ':'')+(e.note||'')).trim(),e.dir=='gave'?inr(e.amt):'',e.dir=='got'?inr(e.amt):'',inr(Math.abs(run))]}),x=bal(c);
+           await sharePdf('ABH-'+fnm(c.name)+'-'+today()+'.pdf',pdfPages(b.name+' - '+c.name,today()+(f?' • '+(f=='_'?'பொது':cn(f)):'')+(c.phone?' • '+c.phone:''),[{h:'தேதி',w:.16},{h:'விவரம்',w:.34},{h:'கொடுத்தது',w:.16,r:1,c:'#a50e1e'},{h:'பெற்றது',w:.16,r:1,c:'#0a7a3c'},{h:'நிலுவை',w:.18,r:1}],rows,['வரவு (பெற்றது): '+inr(gt)+'     செலவு (கொடுத்தது): '+inr(gv),(x>=0?'நீங்கள் கொடுப்பீர்கள்: ':'நீங்கள் பெறுவீர்கள்: ')+inr(Math.abs(x))]))}
+          async function reportPdf(){const b=B(),tp=v.tab,L=b.customers.filter(c=>c.type==tp).sort((p,q)=>p.name.localeCompare(q.name));let g=0,r=0;
+           const rows=L.map(c=>{const x=bal(c);if(x>0)g+=x;else r-=x;return [c.name,c.phone||'',x>0?inr(x):'',x<0?inr(-x):'']});
+           await sharePdf('ABH-'+fnm(b.name)+'-'+tp+'-'+today()+'.pdf',pdfPages(b.name+' - '+(tp=='customer'?'கஸ்டமர்ஸ்':'சப்ளையர்'),today(),[{h:'பெயர்',w:.4},{h:'மொபைல்',w:.2},{h:'கொடுப்பீர்கள்',w:.2,r:1,c:'#0a7a3c'},{h:'பெறுவீர்கள்',w:.2,r:1,c:'#a50e1e'}],rows,['நீங்கள் கொடுப்பீர்கள்: '+inr(g)+'     நீங்கள் பெறுவீர்கள்: '+inr(r)]))}
           const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if($('#m'))closeM();else if(v.s!='home')go('home');else A.exitApp()});
           render();
           db.books.forEach(b=>b.customers.forEach(c=>{if(c.rem)sched(c,b)}));syncSms();syncBills();
